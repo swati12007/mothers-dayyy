@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- Ensures it looks perfect on mobile -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy Mother's Day, Mama</title>
+    
+    <!-- Importing beautiful fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Dancing+Script:wght@700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            /* Starts black */
+            background-color: black;
+            color: white;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Quicksand', sans-serif;
+            transition: background-color 2s ease-in-out;
+        }
+
+        /* The beautiful baby pink background class triggered later */
+        body.pink-bg {
+            background-color: #ffd1dc; 
+        }
+
+        /* Falling Petals Container */
+        #petals-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+            overflow: hidden;
+            display: none; /* Hidden on the first black screen */
+        }
+
+        .petal {
+            position: absolute;
+            top: -10%;
+            opacity: 0.9;
+            animation: fall linear forwards;
+            filter: drop-shadow(0 0 3px rgba(255, 105, 180, 0.4));
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg) translateX(0); }
+            50% { transform: translateY(55vh) rotate(180deg) translateX(30px); }
+            100% { transform: translateY(110vh) rotate(360deg) translateX(-30px); opacity: 0; }
+        }
+
+        /* Scenes Setup */
+        .scene {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100vw;
+            height: 100vh;
+            padding: 20px;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+            position: relative;
+            z-index: 10;
+        }
+
+        .scene.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        /* Typing Text Styles */
+        .typing-text {
+            font-size: 1.5rem;
+            line-height: 1.6;
+            min-height: 150px;
+            margin-bottom: 30px;
+        }
+        
+        .cursor {
+            display: inline-block;
+            width: 3px;
+            height: 1.2em;
+            background-color: white;
+            vertical-align: bottom;
+            animation: blink 0.7s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* Buttons */
+        button {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-family: 'Quicksand', sans-serif;
+            border-radius: 30px;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        button:active {
+            transform: scale(0.95);
+            background: white;
+            color: black;
+        }
+
+        .hidden {
+            display: none !important;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Scene 2 Specific Styles */
+        #scene2 .typing-text {
+            font-family: 'Caveat', cursive;
+            font-size: 2.3rem;
+            color: #b71c1c; /* Beautiful deep red/pink */
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.7);
+        }
+
+        #scene2 .cursor { background-color: #b71c1c; }
+        #scene2 button {
+            background: #d81b60;
+            border-color: #d81b60;
+            color: white;
+            box-shadow: 0 4px 15px rgba(216, 27, 96, 0.4);
+        }
+
+        /* ------------------
+           SCENE 3: 3D CARD 
+           ------------------ */
+        .card-container {
+            perspective: 1200px;
+            width: 85vw;
+            max-width: 360px;
+            height: 75vh; /* Longer than wider for mobile */
+            max-height: 550px;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        .card-cover {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            transition: transform 1.8s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 2;
+            border-radius: 15px;
+            box-shadow: 5px 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Beautiful online image background for the cover */
+        .card-front {
+            background-image: url('stuff/pic.jpeg');
+            background-size: cover;
+            background-position: center;
+            border: 3px solid white;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.3);
+        }
+
+        .card-front-overlay {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(4px);
+            padding: 30px 20px;
+            border-radius: 15px;
+            text-align: center;
+            width: 90%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .card-front h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.8rem;
+            color: #c2185b;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.9);
+            margin-bottom: 25px;
+        }
+
+        .card-front button {
+            background: #c2185b;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+        }
+
+        .card-back {
+            background: #fff0f5;
+            transform: rotateY(180deg);
+            border-right: 2px solid #ccc;
+        }
+
+        /* Inside the card */
+        .card-inside-page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #fffafb;
+            border-radius: 15px;
+            z-index: 1;
+            padding: 30px 20px;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            border: 2px solid #ffe4e1;
+            overflow-y: auto; /* Scroll if text is long on tiny screens */
+        }
+
+        .card-inside-page p {
+            font-size: 1.05rem;
+            line-height: 1.5;
+            margin-bottom: 12px;
+            color: #4a148c; /* Beautiful deep purple-pink */
+            text-align: left;
+        }
+
+        .card-inside-page .signature {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.2rem;
+            color: #c2185b;
+            text-align: right;
+            margin-top: 20px;
+            line-height: 1.2;
+        }
+
+        .card.open .card-cover {
+            transform: rotateY(-145deg);
+            box-shadow: -5px 5px 20px rgba(0,0,0,0.2);
+        }
+
+        #scene3 button.secondary-btn {
+            background: #c2185b;
+            border-color: #c2185b;
+            color: white;
+        }
+
+        /* ------------------
+           SCENE 4: FINAL MAGIC 
+           ------------------ */
+        #scene4 {
+            /* Animated Lit Up Background overrides body */
+            background: linear-gradient(-45deg, #ff9a9e, #fecfef, #f6d365, #fda085, #ffecd2);
+            background-size: 400% 400%;
+            animation: magicalBg 8s ease infinite;
+        }
+
+        @keyframes magicalBg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .final-card {
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.6), inset 0 0 20px rgba(255, 255, 255, 0.4);
+            border-radius: 20px;
+            padding: 40px 25px;
+            width: 90vw;
+            max-width: 400px;
+            color: #333;
+            text-align: center;
+        }
+
+        .final-card .typing-text {
+            font-family: 'Caveat', cursive;
+            font-size: 2.2rem;
+            font-weight: 700;
+            min-height: auto;
+            margin-bottom: 0;
+            color: #880e4f;
+            text-shadow: 0px 1px 2px rgba(255,255,255,0.8);
+        }
+
+        .final-card .cursor {
+            background-color: #880e4f;
+        }
+        
+        /* Sparkles for the final scene */
+        .sparkle {
+            position: absolute;
+            font-size: 1.5rem;
+            animation: twinkle 1.5s infinite alternate;
+        }
+        @keyframes twinkle {
+            0% { opacity: 0.3; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Beautiful Piano Background Audio -->
+    <audio id="bg-audio" loop>
+        <source src="stuff\song.mpeg" type="audio/mpeg">
+    </audio>
+
+    <!-- Global Falling Petals Overlay -->
+    <div id="petals-container"></div>
+
+    <!-- SCENE 1 -->
+    <div id="scene1" class="scene active">
+        <div class="typing-text"><span id="text1"></span><span class="cursor" id="cursor1"></span></div>
+        <button id="btn1" class="hidden">Proceed forward</button>
+    </div>
+
+    <!-- SCENE 2 -->
+    <div id="scene2" class="scene">
+        <div class="typing-text"><span id="text2"></span><span class="cursor" id="cursor2"></span></div>
+        <button id="btn2" class="hidden">Proceed forward</button>
+    </div>
+
+    <!-- SCENE 3 (The Foldable Card) -->
+    <div id="scene3" class="scene">
+        <div class="card-container">
+            <div class="card" id="theCard">
+                <!-- Inner Page -->
+                <div class="card-inside-page">
+                    <p>Dear Mama, ❤️</p>
+                    <p>I wanted to take a moment to tell you how incredibly special you are to me. You have always been my guiding light, my biggest cheerleader, and my safe place. ✨</p>
+                    <p>Your endless patience, your warm hugs, and your beautiful smile make every single day brighter. I am so lucky and blessed to be your son, and I truly cherish every little sacrifice you've made for me over the years. 🌸</p>
+                    <p>May this Mother's Day be as beautiful, wonderful, and lovely as you are! I love you more than words can express. 💖</p>
+                    <div class="signature">From your son,<br>Abdul Nafay</div>
+                </div>
+                
+                <!-- Foldable Cover -->
+                <div class="card-cover">
+                    <div class="card-back"></div>
+                    <div class="card-front">
+                        <div class="card-front-overlay">
+                            <h2>Happy<br>Mother's Day</h2>
+                            <button id="openCardBtn">Tap to open me</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button id="btn3" class="hidden secondary-btn">Click me if you've read the card</button>
+    </div>
+
+    <!-- SCENE 4 (Final Magical Screen) -->
+    <div id="scene4" class="scene">
+        <!-- Sparkles added via JS -->
+        <div class="final-card">
+            <div class="typing-text"><span id="text4"></span><span class="cursor" id="cursor4"></span></div>
+        </div>
+    </div>
+
+    <script>
+        // The messages. Emojis included!
+        const messages = {
+            1: "Hi Mama, it's me your son. ❤️ I have prepared something special for you.",
+            2: "Thank you for being with me on my worst time as well as my best time. Thankyou for trusting me💖 Thank you for everything and thank you for always supporting me. 💕🌸",
+            4: "May Allah give you a very long, happy, and prosperous life. 🤲✨ Thank you for always taking care of us, and Happy Mother's Day. 🌹 You deserve it. You are the absolute best mother. ❤️💖"
+        };
+
+        // Advanced TypeWriter that supports Emojis natively
+        function typeWriter(text, textElementId, cursorElementId, buttonId, speed = 60, callback = null) {
+            const el = document.getElementById(textElementId);
+            const cursor = document.getElementById(cursorElementId);
+            const btn = document.getElementById(buttonId);
+            
+            el.innerHTML = "";
+            cursor.style.display = "inline-block";
+            
+            // Array.from prevents emojis from splitting into weird characters
+            const chars = Array.from(text); 
+            let i = 0;
+            
+            function type() {
+                if (i < chars.length) {
+                    el.innerHTML += chars[i];
+                    i++;
+                    setTimeout(type, speed);
+                } else {
+                    cursor.style.display = "none"; 
+                    if (btn) btn.classList.remove('hidden');
+                    if (callback) callback();
+                }
+            }
+            setTimeout(type, 800);
+        }
+
+        // Falling Petals System
+        function createPetal() {
+            const container = document.getElementById('petals-container');
+            const petal = document.createElement('div');
+            petal.classList.add('petal');
+            
+            // Random mix of beautiful emojis
+            const flowers =['🌸', '💮', '🌺', '💖', '✨'];
+            petal.innerText = flowers[Math.floor(Math.random() * flowers.length)];
+            
+            // Random horizontal position, duration, and size
+            petal.style.left = Math.random() * 100 + 'vw';
+            petal.style.animationDuration = Math.random() * 3 + 4 + 's'; // 4 to 7 seconds
+            petal.style.fontSize = Math.random() * 15 + 15 + 'px'; // 15px to 30px
+            
+            container.appendChild(petal);
+            
+            // Clean up to avoid lag
+            setTimeout(() => {
+                petal.remove();
+            }, 7000);
+        }
+
+        // Add magical sparkles to final scene
+        function addSparkles() {
+            const scene4 = document.getElementById('scene4');
+            for(let i=0; i<10; i++) {
+                let sparkle = document.createElement('div');
+                sparkle.classList.add('sparkle');
+                sparkle.innerText = '✨';
+                sparkle.style.left = Math.random() * 90 + 5 + 'vw';
+                sparkle.style.top = Math.random() * 90 + 5 + 'vh';
+                sparkle.style.animationDelay = Math.random() * 2 + 's';
+                scene4.appendChild(sparkle);
+            }
+        }
+
+        // Scene Switching
+        function switchScene(fromId, toId) {
+            const fromScene = document.getElementById(fromId);
+            const toScene = document.getElementById(toId);
+            
+            fromScene.style.opacity = 0;
+            setTimeout(() => {
+                fromScene.classList.remove('active');
+                toScene.classList.add('active');
+                setTimeout(() => {
+                    toScene.style.opacity = 1;
+                }, 50);
+            }, 1000);
+        }
+
+        // START ON LOAD
+        window.onload = () => {
+            document.getElementById('scene1').style.opacity = 1;
+            typeWriter(messages[1], 'text1', 'cursor1', 'btn1', 80);
+        };
+
+        // BTN 1: GO TO SCENE 2 (Triggers Music, Pink BG & Petals)
+        document.getElementById('btn1').addEventListener('click', () => {
+            // Play Audio
+            document.getElementById('bg-audio').play().catch(e => console.log("Audio needed user interaction"));
+            
+            // Change to beautiful baby pink background
+            document.body.classList.add('pink-bg');
+            
+            // Turn on falling petals
+            const petalsContainer = document.getElementById('petals-container');
+            petalsContainer.style.display = 'block';
+            setInterval(createPetal, 400); // Create a new petal every 400ms
+
+            switchScene('scene1', 'scene2');
+            
+            setTimeout(() => {
+                typeWriter(messages[2], 'text2', 'cursor2', 'btn2', 65);
+            }, 1200);
+        });
+
+        // BTN 2: GO TO SCENE 3 (The Card)
+        document.getElementById('btn2').addEventListener('click', () => {
+            switchScene('scene2', 'scene3');
+        });
+
+        // OPEN CARD
+        document.getElementById('openCardBtn').addEventListener('click', () => {
+            document.getElementById('theCard').classList.add('open');
+            document.getElementById('openCardBtn').classList.add('hidden');
+            
+            // Show the next button after she has time to read the lovely inside text
+            setTimeout(() => {
+                document.getElementById('btn3').classList.remove('hidden');
+            }, 3500); 
+        });
+
+        // BTN 3: GO TO SCENE 4 (Final Lit-up Magic)
+        document.getElementById('btn3').addEventListener('click', () => {
+            switchScene('scene3', 'scene4');
+            addSparkles();
+            
+            setTimeout(() => {
+                typeWriter(messages[4], 'text4', 'cursor4', null, 70);
+            }, 1200);
+        });
+
+    </script>
+</body>
+</html>
